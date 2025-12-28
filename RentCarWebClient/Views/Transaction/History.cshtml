@@ -1,0 +1,44 @@
+﻿@model IEnumerable<RentCarWebClient.Models.RentalHistoryViewModel>
+
+@{
+    ViewData["Title"] = "Riwayat Penyewaan";
+}
+
+<link rel="stylesheet" href="~/css/history.css" />
+<div class="container">
+    <h2 class="section-title">Mobil yang Pernah Disewa</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal Sewa</th>
+                    <th>Mobil</th>
+                    <th>Harga / Hari</th>
+                    <th>Total Hari</th>
+                    <th>Total Harga</th>
+                    <th>Status Pembayaran</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @item.PickupDate.ToString("dd MMM yyyy")
+                            -
+                            @item.ReturnDate.ToString("dd MMM yyyy")
+                        </td>
+                        <td>@item.CarName</td>
+                        <td>Rp. @item.PricePerDay.ToString("N0")</td>
+                        <td>@item.Days</td>
+                        <td>Rp. @item.TotalPrice.ToString("N0")</td>
+                        <td class="@(item.IsPaid ? "status-paid" : "status-unpaid")">
+                            @(item.IsPaid ? "Sudah Dibayar" : "Belum Dibayar")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

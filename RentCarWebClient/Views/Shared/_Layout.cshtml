@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - RentCar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <button class="close-btn" onclick="toggleSidebar()">✕</button>
+        <ul class="sidebar-menu">
+            <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li><a href="History">Riwayat Penyewaan</a></li>
+            <li><a href="Contact">Kontak Kami</a></li>
+            <li><a href="About">Tentang Kami</a></li>
+        </ul>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <header>
+        <div class="header-left">
+            <span class="menu-icon" onclick="toggleSidebar()" style="cursor:pointer;">☰</span>
+            <span class="logo">
+                @(ViewData["Title"]?.ToString() == "Riwayat Penyewaan"
+                                ? "Riwayat Penyewaan Mobil"
+                                : "RentCar")
+            </span>
+
+        </div>
+
+        <div class="header-right">
+            @if (Context.Session.GetString("UserName") != null)
+            {
+                <div class="user-dropdown">
+                    <button class="user-toggle" type="button" id="userToggle">
+                        Hai, @Context.Session.GetString("UserName") ▾
+                    </button>
+
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <a asp-controller="Account" asp-action="Logout">Logout</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="btn-login">Login</a>
+                <a asp-controller="Account" asp-action="Register" class="btn-register">Registrasi</a>
+            }
+        </div>
+    </header>
+
+    <div class="page-wrapper">
+        @RenderBody()
+    </div>
+
+    <footer>
+        © 2025 RentCar App. Semua Hak Dilindungi.
+    </footer>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        const toggle = document.getElementById("userToggle");
+        const menu = document.getElementById("dropdownMenu");
+
+        if (toggle && menu) {
+            toggle.addEventListener("click", (e) => {
+                e.stopPropagation();
+                menu.classList.toggle("show");
+            });
+
+            document.addEventListener("click", () => {
+                menu.classList.remove("show");
+            });
+        }
+    </script>
+
+</body>
+</html>

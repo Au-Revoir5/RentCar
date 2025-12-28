@@ -1,0 +1,90 @@
+﻿@model RentCarWebClient.Models.CarRentViewModel
+
+@{
+    ViewData["Title"] = "Sewa Mobil";
+    Layout = null;
+    var email = Context.Session.GetString("UserEmail");
+}
+
+<link rel="stylesheet" href="~/css/rent.css" />
+
+<div class="container">
+    <h1>Sewa Mobil</h1>
+
+    <div class="carousel">
+        <img id="carImage" src="@Model.ImageUrls.FirstOrDefault()" alt="Mobil">
+        <button class="carousel-btn prev-btn" type="button" onclick="prevImage()">‹ Prev</button>
+        <button class="carousel-btn next-btn" type="button" onclick="nextImage()">Next ›</button>
+    </div>
+
+    <div class="info-card">
+        <div class="info-title">Informasi Mobil</div>
+
+        <table class="info-table">
+            <tr><td>Tipe Mobil</td><td>@Model.Type</td></tr>
+            <tr><td>Nama Mobil</td><td>@Model.Name</td></tr>
+            <tr><td>Transmisi</td><td>@Model.Transmission</td></tr>
+            <tr><td>Jumlah Penumpang</td><td>@Model.PassengerCount Penumpang</td></tr>
+            <tr><td>Nama Penyewa</td><td>@Model.CustomerName (@Model.CustomerEmail)</td></tr>
+            <tr>
+                <td>Tanggal Sewa</td>
+                <td>
+                    @Model.RentalDate.ToString("dd MMMM yyyy")
+                    sampai
+                    @Model.ReturnDate.ToString("dd MMMM yyyy")
+                </td>
+            </tr>
+            <tr>
+                <td>Harga Sewa</td>
+                <td>Rp. @Model.PricePerDay.ToString("N0") / hari</td>
+            </tr>
+            <tr>
+                <td>Total Harga Sewa</td>
+                <td>Rp. @Model.TotalPrice.ToString("N0")</td>
+            </tr>
+        </table>
+
+        <div class="action-buttons">
+            <form asp-controller="Rent"
+                  asp-action="AddToCart"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="CarId" type="hidden" />
+                <input asp-for="RentalDate" type="hidden" />
+                <input asp-for="ReturnDate" type="hidden" />
+
+                <button class="btn-sewa" type="submit">
+                    Sewa Sekarang
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    const images = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(Model.ImageUrls ?? [])
+        );
+
+    let currentIndex = 0;
+
+    function updateImage() {
+        if (images.length === 0) return;
+        document.getElementById("carImage").src = images[currentIndex];
+    }
+
+    function nextImage() {
+        if (images.length === 0) return;
+        currentIndex = (currentIndex + 1) % images.length;
+        updateImage();
+    }
+
+    function prevImage() {
+        if (images.length === 0) return;
+        currentIndex = (currentIndex - 1 + images.length) % images.length;
+        updateImage();
+    }
+</script>

@@ -1,0 +1,114 @@
+﻿@{
+    ViewData["Title"] = "Kontak Kami";
+}
+
+<link rel="stylesheet" href="~/css/contact.css" />
+
+<div class="container">
+    <div class="page-header">
+        <h1>Kontak Kami</h1>
+        <p class="subtitle">
+            Kami siap membantu Anda! Hubungi kami melalui informasi di bawah ini
+        </p>
+    </div>
+
+    <div class="contact-grid">
+        <div class="info-card">
+            <div class="info-title">Informasi Kontak</div>
+
+            <div class="info-item">
+                <div>
+                    <div class="info-label">Alamat</div>
+                    <div class="info-text">
+                        Jl. Raya Rental No. 123, Jakarta Selatan
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div>
+                    <div class="info-label">Telepon</div>
+                    <div class="info-text">
+                        +62 21 1234 5678<br />
+                        +62 812 3456 7890
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div>
+                    <div class="info-label">Email</div>
+                    <div class="info-text">
+                        info@rentcar.com<br />
+                        support@rentcar.com
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-title">Jam Operasional</div>
+
+            <div class="info-item">
+                <div>
+                    <div class="info-label">Senin – Jumat</div>
+                    <div class="info-text">08:00 – 20:00 WIB</div>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div>
+                    <div class="info-label">Sabtu – Minggu</div>
+                    <div class="info-text">09:00 – 18:00 WIB</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <div class="form-title">Kirim Pesan</div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="success-msg">
+                    Pesan berhasil dikirim. Terima kasih!
+                </div>
+            }
+
+            <form asp-action="Send" method="post">
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Nomor Telepon</label>
+                    <input type="tel" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Pesan</label>
+                    <textarea required></textarea>
+                </div>
+
+                <button class="btn-submit" type="submit">
+                    Kirim Pesan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="social-section">
+        <div class="social-title">Ikuti Kami</div>
+        <div class="social-links">
+            <span class="social-btn">F</span>
+            <span class="social-btn">I</span>
+            <span class="social-btn">T</span>
+            <span class="social-btn">W</span>
+        </div>
+    </div>
+</div>

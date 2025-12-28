@@ -1,0 +1,77 @@
+﻿@model RentCarWebClient.Models.CartItemViewModel
+
+@{
+    ViewData["Title"] = "Pembayaran";
+}
+
+<link rel="stylesheet" href="~/css/payment.css" />
+
+<div class="container">
+    <h1>Pembayaran</h1>
+
+    <div class="order-summary">
+        <div class="summary-title">Ringkasan Pesanan</div>
+
+        <div class="car-info">
+            <img src="@Model.ImageUrl" class="car-image" />
+            <div class="car-details">
+                <div class="car-name">@Model.CarName</div>
+                <div class="car-period">
+                    @Model.PickupDate.ToString("dd MMM yyyy")
+                    -
+                    @Model.ReturnDate.ToString("dd MMM yyyy")
+                    (@Model.Days hari)
+                </div>
+                <div class="car-price">
+                    Rp. @Model.PricePerDay.ToString("N0") / hari
+                </div>
+            </div>
+        </div>
+
+        <div class="price-details">
+            <div class="price-row">
+                <span>Biaya Sewa (@Model.Days hari)</span>
+                <span>Rp. @Model.TotalPrice.ToString("N0")</span>
+            </div>
+
+            <div class="price-row total">
+                <span>Total Pembayaran</span>
+                <span>Rp. @Model.TotalPrice.ToString("N0")</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="payment-section">
+        <div class="section-title">Metode Pembayaran</div>
+
+        <div class="payment-methods">
+            <div class="payment-method active" onclick="selectMethod(this)">
+                Transfer Bank
+            </div>
+            <div class="payment-method" onclick="selectMethod(this)">
+                Cash
+            </div>
+        </div>
+
+        <form asp-action="Confirm" method="post">
+            <input type="hidden" name="rentalId" value="@Model.RentalId" />
+            <input type="hidden" name="paymentMethod" id="paymentMethod" value="Transfer Bank" />
+
+            <button class="btn-pay" type="submit">
+                Bayar Sekarang
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function selectMethod(el) {
+        document.querySelectorAll('.payment-method')
+            .forEach(x => x.classList.remove('active'));
+
+        el.classList.add('active');
+
+        document.getElementById('paymentMethod').value =
+            el.innerText.trim();
+    }
+</script>

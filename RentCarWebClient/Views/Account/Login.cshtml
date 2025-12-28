@@ -1,0 +1,87 @@
+﻿@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login ke RentCar</title>
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-container">
+        <h1>Login ke RentCar</h1>
+
+        <form asp-action="Login" method="post" id="loginForm">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email"
+                       name="Email"
+                       class="@(ViewData.ModelState.ErrorCount > 0 ? "input-error" : "")"
+                       placeholder="Masukkan email Anda"
+                       required />
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+
+                <div class="password-wrapper">
+                    <input type="password"
+                           id="passwordInput"
+                           name="Password"
+                           class="@(ViewData.ModelState.ErrorCount > 0 ? "input-error" : "")"
+                           placeholder="Masukkan password Anda"
+                           required />
+
+
+                    <button type="button"
+                            class="toggle-password"
+                            id="togglePassword">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="login-error" id="loginError">
+                    Email atau password salah
+                </div>
+            }
+
+            <button type="submit" class="btn-login">Login</button>
+
+            <p class="register-link">
+                Belum punya akun?
+                <a asp-controller="Account" asp-action="Register">Registrasi disini</a>
+            </p>
+        </form>
+    </div>
+
+    <script>
+        const inputs = document.querySelectorAll('#loginForm input');
+        const errorBox = document.getElementById('loginError');
+
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                input.classList.remove('input-error');
+                if (errorBox) {
+                    errorBox.style.display = 'none';
+                }
+            });
+        });
+
+        const toggleBtn = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('passwordInput');
+
+        toggleBtn.addEventListener('click', () => {
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+            toggleBtn.textContent = isPassword ? 'Hide' : 'Show';
+        });
+    </script>
+</body>
+</html>

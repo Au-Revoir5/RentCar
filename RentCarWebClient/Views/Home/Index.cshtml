@@ -1,0 +1,168 @@
+﻿@model RentCarWebClient.Models.CarListViewModel
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "RentCar";
+    var isLoggedIn = Context.Session.GetString("UserName") != null;
+}
+
+<link rel="stylesheet" href="~/css/index.css" />
+
+<main>
+    <h1>Selamat Datang di Rental Mobil Kami</h1>
+
+    <div class="search-section">
+        <form method="get" class="search-form">
+            <div class="form-group">
+                <label for="pickupDate">Pickup Date:</label>
+                <input id="pickupDate"
+                       name="pickupDate"
+                       type="text"
+                       class="date-input"
+                       value="@(Model.PickupDate?.ToString("yyyy-MM-dd"))" />
+            </div>
+
+            <div class="form-group">
+                <label for="returnDate">Return Date:</label>
+                <input id="returnDate"
+                       name="returnDate"
+                       type="text"
+                       class="date-input"
+                       value="@(Model.ReturnDate?.ToString("yyyy-MM-dd"))" />
+            </div>
+
+            <div class="form-group">
+                <label for="year">Filter Tahun Pembuatan</label>
+                <select id="year" name="year">
+                    <option value="">Semua Tahun</option>
+                    @foreach (var y in Model.Years)
+                    {
+                        <option value="@y" selected="@(Model.Year == y)">@y</option>
+                    }
+                </select>
+            </div>
+
+            <input type="hidden" name="sort" value="@Model.Sort" />
+            <input type="hidden" name="page" value="1" />
+
+            <button class="btn-search" type="submit">Cari</button>
+        </form>
+    </div>
+
+    @if (Model.PickupDate.HasValue && Model.ReturnDate.HasValue)
+    {
+        <div class="sort-row">
+            <form method="get">
+                <label for="sort">Sortir Berdasarkan</label>
+
+                <select id="sort" name="sort" onchange="this.form.submit()">
+                    <option value="price_asc" selected="@(Model.Sort == "price_asc")">Harga Terendah - Tertinggi</option>
+                    <option value="price_desc" selected="@(Model.Sort == "price_desc")">Harga Tertinggi - Terendah</option>
+                    <option value="year_asc" selected="@(Model.Sort == "year_asc")">Tahun Terlama - Terbaru</option>
+                    <option value="year_desc" selected="@(Model.Sort == "year_desc")">Tahun Terbaru - Terlama</option>
+                </select>
+
+                <input type="hidden" name="year" value="@Model.Year" />
+                <input type="hidden" name="pickupDate" value="@(Model.PickupDate?.ToString("yyyy-MM-dd"))" />
+                <input type="hidden" name="returnDate" value="@(Model.ReturnDate?.ToString("yyyy-MM-dd"))" />
+                <input type="hidden" name="page" value="1" />
+            </form>
+        </div>
+
+        <div class="car-grid">
+            @if (!Model.Cars.Any())
+            {
+                <p>Tidak ada mobil tersedia.</p>
+            }
+            else
+            {
+                @foreach (var car in Model.Cars)
+                {
+                    <div class="car-card @(car.IsAvailable ? "" : "car-booked")">
+                        <img src="@car.ImageUrl"
+                             alt="@car.Name"
+                             class="car-image" />
+
+                        <div class="car-name">
+                            @car.Name @car.Year
+                        </div>
+
+                        <div class="car-price">
+                            Harga: Rp @car.PricePerDay.ToString("N0") / hari
+                        </div>
+
+                        @if (!car.IsAvailable)
+                        {
+                            <div class="car-status">
+                                Booked
+                            </div>
+                        }
+                        else if (!isLoggedIn)
+                        {
+                            <a href="/Account/Login?returnUrl=@Context.Request.Path@Context.Request.QueryString"
+                               class="btn-rent">
+                                Sewa Sekarang
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="/Rent?carId=@car.CarId&pickupDate=@Model.PickupDate?.ToString("yyyy-MM-dd")&returnDate=@Model.ReturnDate?.ToString("yyyy-MM-dd")"
+                               class="btn-rent">
+                                Sewa Sekarang
+                            </a>
+                        }
+                    </div>
+                }
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="pagination">
+                <a class="page-btn active @(Model.Page == 1 ? "disabled" : "")"
+                   href="?page=@(Model.Page - 1)&year=@Model.Year&sort=@Model.Sort&pickupDate=@Model.PickupDate?.ToString("yyyy-MM-dd")&returnDate=@Model.ReturnDate?.ToString("yyyy-MM-dd")">
+                    «
+                </a>
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <a class="page-btn @(i == Model.Page ? "active" : "")"
+                       href="?page=@i&year=@Model.Year&sort=@Model.Sort&pickupDate=@Model.PickupDate?.ToString("yyyy-MM-dd")&returnDate=@Model.ReturnDate?.ToString("yyyy-MM-dd")">@i</a>
+                }
+                <a class="page-btn active @(Model.Page == Model.TotalPages ? "disabled" : "")"
+                   href="?page=@(Model.Page + 1)&year=@Model.Year&sort=@Model.Sort&pickupDate=@Model.PickupDate?.ToString("yyyy-MM-dd")&returnDate=@Model.ReturnDate?.ToString("yyyy-MM-dd")">
+                    »
+                </a>
+             </div>
+        }
+    }
+
+    @if (isLoggedIn && Model.CartCount > 0)
+    {
+        <div class="floating-cart" onclick="location.href='/Cart'">
+            <span class="floating-cart-text">Lihat Keranjang</span>
+            <span class="cart-badge">@Model.CartCount</span>
+        </div>
+    }
+</main>
+
+<script>
+    const pickupPicker = flatpickr("#pickupDate", {
+        dateFormat: "Y-m-d",
+        minDate: "today",
+        onChange: function (selectedDates) {
+            if (selectedDates.length > 0) {
+                const pickup = selectedDates[0];
+                returnPicker.set("minDate", pickup);
+                const returnDate = returnPicker.selectedDates[0];
+                if (returnDate && returnDate < pickup) {
+                    returnPicker.setDate(pickup, true);
+                }
+            }
+        }
+    });
+
+    const returnPicker = flatpickr("#returnDate", {
+        dateFormat: "Y-m-d",
+        minDate: "today"
+    });
+</script>
